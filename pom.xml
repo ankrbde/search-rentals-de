@@ -12,7 +12,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.example</groupId>
+    <groupId>de.ankrbde</groupId>
     <artifactId>search-rentals-de</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>search-rentals-de</name>

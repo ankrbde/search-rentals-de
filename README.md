@@ -20,7 +20,7 @@ The code follows a hexagonal layout to keep the domain logic free of any
 framework or scraping dependencies:
 
 ```
-com.example.searchrentals.scraper
+de.ankrbde.searchrentals.scraper
 ├── domain/
 │   ├── model/          Listing record (pure Java, no imports beyond BigDecimal)
 │   ├── port/           ScraperPort interface (the contract)

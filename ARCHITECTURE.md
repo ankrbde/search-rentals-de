@@ -42,7 +42,7 @@ only depends on the port interface, so it can be unit-tested with a mock.
 ## Packages
 
 ```
-com.example.searchrentals.scraper
+de.ankrbde.searchrentals.scraper
 ├── domain/
 │   ├── model/            Listing.java
 │   ├── port/             ScraperPort.java
