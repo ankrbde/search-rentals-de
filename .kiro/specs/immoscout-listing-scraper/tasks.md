@@ -4,7 +4,7 @@
 
 - [x] 1. Initialise Maven project structure
   - Create a Maven `pom.xml` with Spring Boot parent, `spring-boot-starter`, `spring-boot-starter-test`, and `jsoup` dependencies.
-  - Create the base package `com.example.searchrentals.scraper` and the sub-packages: `domain/model`, `domain/port`, `domain/exception`, `application`, `infrastructure/jsoup`.
+  - Create the base package `de.ankrbde.searchrentals.scraper` and the sub-packages: `domain/model`, `domain/port`, `domain/exception`, `application`, `infrastructure/jsoup`.
   - **Acceptance:** `mvn compile` succeeds with no errors.
 
 - [x] 2. Define the `Listing` domain record
@@ -69,7 +69,7 @@
   - **Acceptance:** All cases pass; no Spring context required.
 
 - [x] 12. Unit tests — `JsoupScraperAdapter` HTML parsing
-  - Create an HTML fixture file in `src/test/resources` containing a realistic but minimal ImmoScout24-style search results page with: a results container, two complete listing entries, one listing entry with no URL anchor, and a fourth listing entry with a missing address element (URL present) so the "address == null" assertion has something to test against.
+  - Create an HTML fixture file at `src/test/resources/immoscout-fixture.html` containing a realistic but minimal ImmoScout24-style search results page with: a results container, two complete listing entries, one listing entry with no URL anchor, and a fourth listing entry with a missing address element (URL present) so the "address == null" assertion has something to test against.
   - Write `JsoupScraperAdapterTest` using `Jsoup.parse(fixtureHtml, "https://www.immobilienscout24.de")` to instantiate the adapter's parsing logic:
     - Full fixture → assert 3 listings returned (third entry excluded due to missing URL).
     - Fixture with container element removed → assert `ScraperParseException` is thrown.

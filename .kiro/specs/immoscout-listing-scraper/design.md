@@ -34,7 +34,7 @@ The module follows **Hexagonal Architecture** (Ports & Adapters). The domain cor
 ## Package Structure
 
 ```
-com.example.searchrentals
+de.ankrbde.searchrentals
 └── scraper
     ├── domain
     │   ├── model
@@ -61,7 +61,7 @@ com.example.searchrentals
 Pure Java record — no annotations, no framework imports.
 
 ```java
-package com.example.searchrentals.scraper.domain.model;
+package de.ankrbde.searchrentals.scraper.domain.model;
 
 import java.math.BigDecimal;
 
@@ -83,7 +83,7 @@ public record Listing(
 Wraps I/O and HTTP-level errors so nothing Jsoup-specific leaks across the port boundary (NFR-3).
 
 ```java
-package com.example.searchrentals.scraper.domain.exception;
+package de.ankrbde.searchrentals.scraper.domain.exception;
 
 public class ScraperException extends RuntimeException {
     public ScraperException(String message) { super(message); }
@@ -96,7 +96,7 @@ public class ScraperException extends RuntimeException {
 A distinct subtype of `ScraperException` thrown specifically when the expected results-container element is absent from the fetched HTML — indicating a blocked/anti-bot response or an unrecognized page structure change, not a genuine zero-result search (REQ-2).
 
 ```java
-package com.example.searchrentals.scraper.domain.exception;
+package de.ankrbde.searchrentals.scraper.domain.exception;
 
 public class ScraperParseException extends ScraperException {
     public ScraperParseException(String message) { super(message); }
@@ -115,9 +115,9 @@ Callers can catch `ScraperParseException` separately from `ScraperException` to 
 Outbound port. The domain defines it; the infrastructure fulfils it.
 
 ```java
-package com.example.searchrentals.scraper.domain.port;
+package de.ankrbde.searchrentals.scraper.domain.port;
 
-import com.example.searchrentals.scraper.domain.model.Listing;
+import de.ankrbde.searchrentals.scraper.domain.model.Listing;
 import java.util.List;
 
 public interface ScraperPort {
