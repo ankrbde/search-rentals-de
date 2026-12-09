@@ -119,6 +119,7 @@ public class JsoupScraperAdapter implements ScraperPort {
             Connection.Response response = Jsoup.connect(url)
                     .userAgent(config.getUserAgent())
                     .timeout(config.getTimeoutMs())
+                    .ignoreHttpErrors(true)
                     .execute();
 
             if (response.statusCode() != 200) {

@@ -1,6 +1,7 @@
 package de.ankrbde.searchrentals.scraper.infrastructure.jsoup;
 
 import de.ankrbde.searchrentals.scraper.application.ListingService;
+import de.ankrbde.searchrentals.scraper.domain.exception.ScraperException;
 import de.ankrbde.searchrentals.scraper.domain.exception.ScraperParseException;
 import de.ankrbde.searchrentals.scraper.domain.model.Listing;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
@@ -19,6 +20,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Integration smoke test for the ImmoScout24 scraper wired through the full
@@ -142,5 +144,47 @@ class JsoupScraperAdapterIntegrationTest {
         assertThrows(ScraperParseException.class,
                 () -> listingService.getListings(baseUrl + blockedPath),
                 "Unrecognised HTML (no results container) must throw ScraperParseException");
+    }
+
+    // ------------------------------------------------------------------
+    // HTTP error statuses → ScraperException with status code in message (REQ-1)
+    // ------------------------------------------------------------------
+
+    /**
+     * Parameterised check over the three error stubs below: the port method
+     * must throw a plain {@link ScraperException} (not the parse subtype) whose
+     * message contains the HTTP status code, proving the response reached the
+     * explicit status check rather than dying as an untyped IO error.
+     */
+    private void assertHttpErrorSurfacesStatusCode(String baseUrl, String path, int status) {
+        wireMock.stubFor(get(urlPathEqualTo(path))
+                .willReturn(aResponse()
+                        .withStatus(status)
+                        .withHeader("Content-Type", "text/html; charset=utf-8")
+                        .withBody("<html><body>error</body></html>")));
+
+        ScraperException thrown = assertThrows(ScraperException.class,
+                () -> listingService.getListings(baseUrl + path));
+
+        assertTrue(thrown.getMessage().contains(String.valueOf(status)),
+                "Exception message must contain status code " + status + " but was: " + thrown.getMessage());
+    }
+
+    @Test
+    void getListings_http403_throwsScraperExceptionWithStatusCode() {
+        String baseUrl = wireMock.getRuntimeInfo().getHttpBaseUrl();
+        assertHttpErrorSurfacesStatusCode(baseUrl, "/forbidden", 403);
+    }
+
+    @Test
+    void getListings_http404_throwsScraperExceptionWithStatusCode() {
+        String baseUrl = wireMock.getRuntimeInfo().getHttpBaseUrl();
+        assertHttpErrorSurfacesStatusCode(baseUrl, "/not-found", 404);
+    }
+
+    @Test
+    void getListings_http500_throwsScraperExceptionWithStatusCode() {
+        String baseUrl = wireMock.getRuntimeInfo().getHttpBaseUrl();
+        assertHttpErrorSurfacesStatusCode(baseUrl, "/server-error", 500);
     }
 }
