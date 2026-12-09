@@ -22,8 +22,10 @@ import java.util.List;
 /**
  * Jsoup-backed implementation of {@link ScraperPort} for ImmoScout24 search results pages.
  *
- * <p>Fetches the page via HTTP, detects the results container, and selects listing
- * item elements. Field extraction is handled in a subsequent step.
+ * <p>Fetches the page via HTTP (with {@code ignoreHttpErrors} so non-200
+ * responses reach the explicit status check), detects the results container,
+ * and extracts each listing item's fields — excluding entries without a
+ * resolvable URL.
  */
 @Component
 public class JsoupScraperAdapter implements ScraperPort {
